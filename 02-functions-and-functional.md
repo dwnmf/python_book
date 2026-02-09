@@ -1,136 +1,243 @@
 # Глава 2: Функции и функциональное программирование
 
-Функции в Python — это объекты первого класса. Это значит, что их можно передавать как аргументы, возвращать из других функций и присваивать переменным. В этой главе мы разберем всё: от базового синтаксиса до продвинутых концепций, которые часто встречаются на собеседованиях.
+Эта глава про то, как писать код, который легко читать, проверять и расширять.
+Если совсем просто: функция помогает превратить "хаос из строк" в понятные шаги.
 
-## 1. Анатомия функции и аргументы
+## 1. Что такое функция простыми словами
 
-### Positional-only и Keyword-only аргументы
-С версии Python 3.8 мы можем жестко ограничивать способ передачи аргументов.
+Представьте кофемашину:
+- на вход подаете зерна и воду;
+- внутри происходит работа;
+- на выходе получаете кофе.
 
-```python
-def func(pos_only, /, standard, *, kw_only):
-    print(pos_only, standard, kw_only)
-
-# Правильно:
-func(1, 2, kw_only=3)
-func(1, standard=2, kw_only=3)
-
-# Ошибка:
-# func(pos_only=1, standard=2, kw_only=3)  # TypeError
-# func(1, 2, 3)                            # TypeError
-```
-- `/` — всё, что слева, передается только позиционно.
-- `*` — всё, что справа, передается только по ключу.
-
-### *args и **kwargs
-Используются для функций с переменным количеством аргументов.
-- `*args` — кортеж (tuple) позиционных аргументов.
-- `**kwargs` — словарь (dict) именованных аргументов.
+Функция работает так же:
+1. Получает входные данные (аргументы).
+2. Делает действия.
+3. Возвращает результат.
 
 ```python
-def print_all(*args, **kwargs):
-    print(f"Args: {args}")
-    print(f"Kwargs: {kwargs}")
+def greet(name):
+    return f"Привет, {name}!"
 
-print_all(1, 2, a=3, b=4)
-# Args: (1, 2)
-# Kwargs: {'a': 3, 'b': 4}
+print(greet("Маша"))  # Привет, Маша!
 ```
 
-### Ловушка изменяемых аргументов по умолчанию (Mutable Default Args)
-Это классический вопрос на собеседовании.
+Ключевая идея: функция - это маленький законченный шаг программы.
+
+## 2. Параметры и аргументы (без путаницы)
+
+Люди часто путают два слова:
+- параметр - имя внутри определения функции;
+- аргумент - реальное значение при вызове.
 
 ```python
-def append_to(element, to=[]):
-    to.append(element)
-    return to
+def power(base, exp=2):  # base и exp - параметры
+    return base ** exp
 
-print(append_to(1)) # [1]
-print(append_to(2)) # [1, 2] — Опа!
-```
-**Почему так?** Значения по умолчанию вычисляются один раз в момент определения функции, а не при каждом вызове. Объект списка создается один раз и переиспользуется.
-**Решение:** использовать `None`.
-
-```python
-def append_to(element, to=None):
-    if to is None:
-        to = []
-    to.append(element)
-    return to
+power(5)     # 5 - аргумент
+power(5, 3)  # 5 и 3 - аргументы
 ```
 
----
+`exp=2` - значение по умолчанию. Если второй аргумент не передали, берется `2`.
 
-## 2. Области видимости и замыкания
+## 3. `return` и `print`: почему это не одно и то же
 
-### LEGB Правило
-Python ищет имена в следующем порядке:
-1. **L**ocal (внутри функции)
-2. **E**nclosing (в объемлющих функциях)
-3. **G**lobal (модуль)
-4. **B**uilt-in (встроенные: `len`, `str` и т.д.)
-
-### global и nonlocal
-- `global` позволяет изменять переменную на уровне модуля.
-- `nonlocal` позволяет изменять переменную в ближайшей объемлющей области видимости (но не глобальной).
+`print` просто показывает текст на экране.
+`return` отдает значение наружу, чтобы с ним можно было работать дальше.
 
 ```python
+def wrong_sum(a, b):
+    print(a + b)
+
+def right_sum(a, b):
+    return a + b
+
+x = wrong_sum(2, 3)
+y = right_sum(2, 3)
+
+print(x)  # None
+print(y)  # 5
+```
+
+Если не написать `return`, функция вернет `None`.
+
+## 4. Как передавать аргументы
+
+### Позиционно и по имени
+
+```python
+def connect(host, port, timeout):
+    return f"{host}:{port}, timeout={timeout}"
+
+print(connect("localhost", 5432, 5))                      # позиционно
+print(connect(host="localhost", port=5432, timeout=5))    # по именам
+print(connect("localhost", port=5432, timeout=5))         # смешанный вариант
+```
+
+Удобное правило:
+1. Сначала можно передавать позиционные.
+2. Потом именованные.
+3. После именованных снова позиционные уже нельзя.
+
+### Когда аргументов неизвестно заранее: `*args`, `**kwargs`
+
+```python
+def show(*args, **kwargs):
+    print("args:", args)      # tuple
+    print("kwargs:", kwargs)  # dict
+
+show(10, 20, user="bob", active=True)
+```
+
+- `*args` собирает лишние позиционные аргументы.
+- `**kwargs` собирает именованные аргументы.
+
+Это особенно полезно в декораторах и обертках.
+
+### Ограничение способа вызова (`/` и `*`)
+
+```python
+def api_method(user_id, /, action, *, dry_run=False):
+    return user_id, action, dry_run
+
+api_method(10, "delete", dry_run=True)  # OK
+# api_method(user_id=10, action="delete", dry_run=True)  # ошибка
+```
+
+- слева от `/` - только позиционно;
+- справа от `*` - только по имени.
+
+## 5. Самая частая ошибка новичков: изменяемый аргумент по умолчанию
+
+Проблемный код:
+
+```python
+def add_item(item, bucket=[]):
+    bucket.append(item)
+    return bucket
+
+print(add_item(1))  # [1]
+print(add_item(2))  # [1, 2]  <-- неожиданно
+```
+
+Почему так: список `[]` создается один раз при определении функции и потом переиспользуется.
+
+Правильный вариант:
+
+```python
+def add_item(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+```
+
+Запомните этот шаблон. Он встречается постоянно.
+
+## 6. Области видимости: где Python ищет переменную
+
+Когда Python видит имя, он ищет его по порядку LEGB:
+1. `L`ocal - внутри текущей функции.
+2. `E`nclosing - во внешней функции.
+3. `G`lobal - на уровне файла.
+4. `B`uilt-in - встроенные имена (`len`, `print` и т.д.).
+
+```python
+x = "global"
+
 def outer():
-    count = 0
-    def inner():
-        nonlocal count
-        count += 1
-        return count
-    return inner
+    x = "outer"
 
-counter = outer()
-print(counter()) # 1
-print(counter()) # 2
+    def inner():
+        x = "inner"
+        print(x)  # inner
+
+    inner()
+    print(x)      # outer
+
+outer()
+print(x)          # global
 ```
 
-### Замыкания (Closures)
-Замыкание — это функция, которая ссылается на переменные, объявленные вне её тела, при этом эти переменные "запоминаются" даже после того, как внешняя функция завершила работу.
+### `global` и `nonlocal`
 
-### Late Binding (Позднее связывание)
-Ловушка в лямбдах и циклах:
+```python
+counter = 0
+
+def inc_global():
+    global counter
+    counter += 1
+
+def make_counter():
+    value = 0
+
+    def inc():
+        nonlocal value
+        value += 1
+        return value
+
+    return inc
+```
+
+- `global` меняет переменную на уровне модуля;
+- `nonlocal` меняет переменную внешней функции.
+
+## 7. Замыкания (closures): функция, которая "помнит"
+
+```python
+def make_multiplier(k):
+    def multiply(x):
+        return x * k
+    return multiply
+
+times3 = make_multiplier(3)
+times5 = make_multiplier(5)
+
+print(times3(10))  # 30
+print(times5(10))  # 50
+```
+
+`times3` помнит, что `k=3`, даже после завершения `make_multiplier`.
+
+Это и есть замыкание.
+
+### Late binding: еще одна частая ловушка
 
 ```python
 funcs = [lambda: i for i in range(3)]
-print([f() for f in funcs]) # [2, 2, 2], а не [0, 1, 2]
+print([f() for f in funcs])  # [2, 2, 2]
 ```
-**Почему?** Переменная `i` ищется в момент вызова функции, когда цикл уже завершился и `i == 2`.
-**Решение:** зафиксировать значение через аргумент по умолчанию.
+
+Исправление:
+
 ```python
 funcs = [lambda i=i: i for i in range(3)]
+print([f() for f in funcs])  # [0, 1, 2]
 ```
 
-### Comprehensions (Списковые включения)
-Python предлагает компактный синтаксис для создания коллекций.
+## 8. Функции - обычные объекты
+
+Функцию можно:
+1. Присвоить переменной.
+2. Передать в другую функцию.
+3. Вернуть из функции.
 
 ```python
-# List comprehension
-squares = [x**2 for x in range(10) if x % 2 == 0]
+def shout(text):
+    return text.upper()
 
-# Dict comprehension
-square_dict = {x: x**2 for x in range(5)}
+def process(fn, value):
+    return fn(value)
 
-# Set comprehension
-unique_chars = {c for c in "abracadabra" if c not in "abc"}
-
-# Generator expression (не создает список в памяти!)
-gen_exp = (x**2 for x in range(1000000))
+handler = shout
+print(process(handler, "hello"))  # HELLO
 ```
 
----
+На этом строятся декораторы, callback-и и функциональный стиль.
 
-## 3. Итераторы и Генераторы
+## 9. Итераторы и генераторы на пальцах
 
-### Итератор vs Итерируемый объект
-- **Iterable**: объект, у которого есть метод `__iter__` (возвращает итератор).
-- **Iterator**: объект, у которого есть метод `__next__` (возвращает следующий элемент или `StopIteration`).
-
-### Генераторы и yield
-Генераторы позволяют лениво вычислять значения, экономя память.
+Идея генератора: не хранить все значения сразу в памяти, а выдавать по одному.
 
 ```python
 def count_up_to(n):
@@ -139,26 +246,61 @@ def count_up_to(n):
         yield i
         i += 1
 
-gen = count_up_to(3)
-print(next(gen)) # 1
+for value in count_up_to(3):
+    print(value)
 ```
 
-### yield from
-Позволяет делегировать итерацию другому итерируемому объекту.
+`yield`:
+1. Отдает текущее значение.
+2. Ставит функцию "на паузу".
+3. При следующем шаге продолжает с того же места.
+
+### `yield from`
 
 ```python
-def combined():
+def chain():
     yield from [1, 2]
     yield from "AB"
 
-print(list(combined())) # [1, 2, 'A', 'B']
+print(list(chain()))  # [1, 2, 'A', 'B']
 ```
 
----
+Это просто способ "переадресовать" выдачу значений другому источнику.
 
-## 4. Декораторы
+## 10. Comprehensions и генераторные выражения
 
-Декоратор — это функция, которая принимает другую функцию и расширяет её поведение.
+```python
+squares = [x * x for x in range(6)]                      # список
+even_square_map = {x: x * x for x in range(6) if x % 2 == 0}  # словарь
+letters = {ch for ch in "banana"}                        # множество
+lazy_squares = (x * x for x in range(1_000_000))         # генератор
+```
+
+Если выражение стало слишком сложным, лучше написать обычный `for`.
+Читаемость важнее "красивой одной строки".
+
+## 11. Декораторы: как это работает по-человечески
+
+Декоратор - это функция, которая добавляет поведение другой функции.
+Например, логирование, замер времени, проверка прав.
+
+Сначала без `@`:
+
+```python
+def logger(func):
+    def wrapper(*args, **kwargs):
+        print(f"[LOG] calling {func.__name__}")
+        return func(*args, **kwargs)
+    return wrapper
+
+def add(a, b):
+    return a + b
+
+add = logger(add)
+print(add(2, 3))
+```
+
+Теперь короткая форма:
 
 ```python
 from functools import wraps
@@ -166,45 +308,60 @@ from functools import wraps
 def logger(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
-        print(f"Calling {func.__name__}")
+        print(f"[LOG] calling {func.__name__}")
         return func(*args, **kwargs)
     return wrapper
 
 @logger
 def add(a, b):
-    """Adds two numbers."""
+    """Складывает два числа."""
     return a + b
-
-print(add.__name__) # add (благодаря @wraps)
 ```
-**Зачем нужен `functools.wraps`?** Чтобы сохранить метаданные декорируемой функции (`__name__`, `__doc__`).
 
-### Декоратор с аргументами
-Это функция, которая возвращает декоратор.
+`@wraps` нужен, чтобы сохранить имя и документацию исходной функции.
+
+### Декоратор с параметром
 
 ```python
+from functools import wraps
+
 def repeat(n):
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
+            result = None
             for _ in range(n):
                 result = func(*args, **kwargs)
             return result
         return wrapper
     return decorator
+
+@repeat(3)
+def say_hi():
+    print("hi")
 ```
 
----
+## 12. Функциональные инструменты из стандартной библиотеки
 
-## 5. Инструменты функционального программирования
+### `map`, `filter`, `reduce`
 
-### map, filter, reduce
-- `map(func, iterable)`: применяет функцию к каждому элементу.
-- `filter(func, iterable)`: оставляет элементы, для которых функция вернула `True`.
-- `functools.reduce(func, iterable)`: сворачивает коллекцию в одно значение.
+```python
+from functools import reduce
 
-### functools.partial
-Позволяет "заморозить" часть аргументов функции.
+nums = [1, 2, 3, 4, 5]
+squares = list(map(lambda x: x * x, nums))
+evens = list(filter(lambda x: x % 2 == 0, nums))
+total = reduce(lambda a, b: a + b, nums)
+```
+
+На практике Python-код часто проще читать через comprehensions:
+
+```python
+squares = [x * x for x in nums]
+evens = [x for x in nums if x % 2 == 0]
+```
+
+### `partial`
 
 ```python
 from functools import partial
@@ -213,59 +370,64 @@ def power(base, exp):
     return base ** exp
 
 square = partial(power, exp=2)
-print(square(5)) # 25
+cube = partial(power, exp=3)
 ```
 
-### functools.lru_cache
-Кэширует результаты вызовов функции (Memoization).
+### `lru_cache`
 
 ```python
 from functools import lru_cache
 
 @lru_cache(maxsize=None)
 def fib(n):
-    if n < 2: return n
-    return fib(n-1) + fib(n-2)
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
 ```
 
----
+Если функция вызывается с теми же аргументами много раз, кеш сильно ускоряет код.
 
-## Контрольные вопросы (устный recall)
+## 13. Типичные ошибки, которые стоит сразу убрать
 
-1. **В чем разница между `*args` и `**kwargs`?**
-   *Ответ:* `*args` собирает позиционные аргументы в кортеж, `**kwargs` — именованные в словарь.
+1. Печатать результат (`print`) вместо возврата (`return`).
+2. Использовать `[]`/`{}` как аргумент по умолчанию.
+3. Слишком сложные однострочники ради "красоты".
+4. Не выносить повторяющийся код в функции.
+5. Чрезмерно использовать `global`.
 
-2. **Что такое замыкание?**
-   *Ответ:* Это внутренняя функция, которая имеет доступ к переменным внешней функции даже после того, как внешняя функция закончила выполнение.
+## Контрольные вопросы
 
-3. **Как работают декораторы?**
-   *Ответ:* Это функции-обертки, которые принимают функцию как объект, добавляют логику и возвращают новую функцию или исходную.
-
-4. **В чем преимущество генераторов перед списками?**
-   *Ответ:* Экономия памяти (ленивые вычисления) и возможность работать с бесконечными последовательностями.
+1. Чем параметр отличается от аргумента?
+2. Почему `return` важнее `print` для логики программы?
+3. Что означает LEGB?
+4. Что такое замыкание?
+5. Почему генератор экономит память?
+6. Зачем в декораторе нужен `@wraps`?
 
 ## Практика в классе (без ДЗ)
-1. **Напишите декоратор `@timer`**, который замеряет время выполнения функции и выводит его в консоль.
-2. **Реализуйте генератор `primes(n)`**, который выдает простые числа до `n`.
-3. **Исправьте ошибку:**
+
+1. Напишите `safe_div(a, b)`: верните результат деления или `"division by zero"`.
+2. Реализуйте `make_adder(k)`, которая возвращает функцию сложения с `k`.
+3. Исправьте:
    ```python
    def create_multipliers():
        return [lambda x: x * i for i in range(5)]
    ```
-   Сделайте так, чтобы `multipliers[1](2)` возвращало `2`, а не `8`.
+4. Напишите генератор `even_numbers(n)`.
+5. Напишите декоратор `@timer` для замера времени выполнения.
 
 ## Формат интенсива (без домашки)
 
 ### Фокус главы
 
-- Эта глава отрабатывается в режиме: функции, LEGB, замыкания, генераторы и декораторы.
-- Практика только в классе: повторение, timed drills, разбор ошибок, mini exam.
+- Функции, аргументы, области видимости, замыкания, генераторы и декораторы.
+- Практика только в классе: timed drills, разбор ошибок, mini exam.
 
 ### Цикл занятия (120 минут)
 
-1. 10 минут: recall-квиз по прошлым темам.
+1. 10 минут: recall-квиз.
 2. 15 минут: один концепт без перегруза.
-3. 20 минут: live-coding с намеренной ошибкой.
+3. 20 минут: live-coding с типичной ошибкой.
 4. 25 минут: повтор с нуля по таймеру.
 5. 15 минут: устное объяснение механизма.
 6. 15 минут: mini exam (код + теория).
@@ -273,9 +435,9 @@ def fib(n):
 
 ### Практика в классе
 
-1. Drill A (7-10 минут): воспроизвести базовый паттерн по теме.
-2. Drill B (10-12 минут): починить типичную ошибку из этой главы.
-3. Pressure test (10 минут): применить идею в новом контексте.
+1. Drill A (7-10 минут): простые функции с `return`.
+2. Drill B (10-12 минут): исправление mutable default args и late binding.
+3. Pressure test (10 минут): собрать мини-пайплайн из `generator` + `decorator`.
 
 ### Mini exam и порог
 
