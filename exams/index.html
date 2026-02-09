@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Book Exams</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="layout">
+    <header class="hero">
+      <h1>Интерактивные экзамены без backend</h1>
+      <p>Выберите тему, пройдите тест и скачайте результат попытки в JSON.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Темы</h2>
+      <div class="exam-grid">
+        <button type="button" class="exam-button" data-exam-key="01">01. Типы данных и internals</button>
+        <button type="button" class="exam-button" data-exam-key="09">09. Ловушки и Q&A</button>
+        <button type="button" class="exam-button" data-exam-key="02">02. Функции и functional</button>
+        <button type="button" class="exam-button" data-exam-key="03">03. ООП и классы</button>
+      </div>
+    </section>
+
+    <section id="exam-panel" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 id="exam-title"></h2>
+          <p id="exam-subtitle" class="muted"></p>
+        </div>
+      </div>
+
+      <form id="exam-form">
+        <div id="questions" class="questions"></div>
+        <div class="actions">
+          <button type="submit" class="primary">Завершить экзамен</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result-panel" class="panel hidden">
+      <h2>Результат</h2>
+      <div id="result-summary"></div>
+      <div class="actions">
+        <button type="button" id="download-json" class="primary">Скачать JSON результата</button>
+      </div>
+      <div id="result-details"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Последние попытки</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <script src="./question-banks.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

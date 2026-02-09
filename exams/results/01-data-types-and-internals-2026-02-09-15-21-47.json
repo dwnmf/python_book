@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "exam_id": "01-data-types-and-internals",
+  "exam_title": "01. Типы данных и internals",
+  "started_at": "2026-02-09T15:15:18.131Z",
+  "finished_at": "2026-02-09T15:21:47.672Z",
+  "duration_sec": 390,
+  "total_questions": 10,
+  "correct_answers": 8,
+  "score_percent": 80,
+  "weak_topics": [
+    {
+      "topic": "Коллекции",
+      "errors": 1,
+      "total": 1,
+      "error_rate": 1
+    },
+    {
+      "topic": "Set/Dict",
+      "errors": 1,
+      "total": 1,
+      "error_rate": 1
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "01-q01",
+      "topic": "Имена и объекты",
+      "selected_option_index": 1,
+      "selected_option": "Имя x начинает ссылаться на объект int со значением 42.",
+      "correct_option_index": 1,
+      "correct_option": "Имя x начинает ссылаться на объект int со значением 42.",
+      "correct": true,
+      "explanation": "В Python переменные - это имена (ссылки) на объекты, а не типизированные контейнеры."
+    },
+    {
+      "question_id": "01-q02",
+      "topic": "Mutability",
+      "selected_option_index": 1,
+      "selected_option": "`list` можно менять на месте без изменения id объекта.",
+      "correct_option_index": 1,
+      "correct_option": "`list` можно менять на месте без изменения id объекта.",
+      "correct": true,
+      "explanation": "`list` - изменяемый тип; операции вроде append обычно не меняют идентичность объекта."
+    },
+    {
+      "question_id": "01-q03",
+      "topic": "Коллекции",
+      "selected_option_index": 3,
+      "selected_option": "Порядок зависит только от хеша ключа и случайный каждый запуск.",
+      "correct_option_index": 1,
+      "correct_option": "Словарь гарантированно хранит порядок вставки.",
+      "correct": false,
+      "explanation": "Начиная с Python 3.7 порядок вставки в dict гарантирован языком."
+    },
+    {
+      "question_id": "01-q04",
+      "topic": "Хеширование",
+      "selected_option_index": 2,
+      "selected_option": "Потому что list изменяемый и поэтому нехешируемый.",
+      "correct_option_index": 2,
+      "correct_option": "Потому что list изменяемый и поэтому нехешируемый.",
+      "correct": true,
+      "explanation": "Ключ словаря должен иметь стабильный хеш, у изменяемого list это не гарантируется."
+    },
+    {
+      "question_id": "01-q05",
+      "topic": "`is` vs `==`",
+      "selected_option_index": 1,
+      "selected_option": "Идентичность объектов (один и тот же объект в памяти).",
+      "correct_option_index": 1,
+      "correct_option": "Идентичность объектов (один и тот же объект в памяти).",
+      "correct": true,
+      "explanation": "`is` сравнивает идентичность, а `==` - значение."
+    },
+    {
+      "question_id": "01-q06",
+      "topic": "Копирование",
+      "selected_option_index": 1,
+      "selected_option": "Изменение вложенного списка в копии может затронуть оригинал.",
+      "correct_option_index": 1,
+      "correct_option": "Изменение вложенного списка в копии может затронуть оригинал.",
+      "correct": true,
+      "explanation": "Поверхностная копия копирует только верхний уровень, вложенные mutable-объекты остаются общими."
+    },
+    {
+      "question_id": "01-q07",
+      "topic": "Срезы",
+      "selected_option_index": 1,
+      "selected_option": "Создает новый список (поверхностную копию).",
+      "correct_option_index": 1,
+      "correct_option": "Создает новый список (поверхностную копию).",
+      "correct": true,
+      "explanation": "Срез списка создает новый объект списка, но элементы внутри копируются по ссылке."
+    },
+    {
+      "question_id": "01-q08",
+      "topic": "Сложность операций",
+      "selected_option_index": 2,
+      "selected_option": "Добавление в конец `lst.append(x)`.",
+      "correct_option_index": 2,
+      "correct_option": "Добавление в конец `lst.append(x)`.",
+      "correct": true,
+      "explanation": "append в динамическом массиве работает амортизированно за O(1)."
+    },
+    {
+      "question_id": "01-q09",
+      "topic": "Set/Dict",
+      "selected_option_index": 2,
+      "selected_option": "Потому что set всегда отсортирован.",
+      "correct_option_index": 1,
+      "correct_option": "Потому что set использует хеш-таблицу и дает O(1) в среднем.",
+      "correct": false,
+      "explanation": "set реализован на хеш-таблице, поэтому membership обычно O(1) в среднем."
+    },
+    {
+      "question_id": "01-q10",
+      "topic": "Ловушки",
+      "selected_option_index": 2,
+      "selected_option": "Использовать `arg=None` и создавать новый список внутри функции.",
+      "correct_option_index": 2,
+      "correct_option": "Использовать `arg=None` и создавать новый список внутри функции.",
+      "correct": true,
+      "explanation": "Рекомендуемый паттерн: default None, затем создание нового объекта в теле функции."
+    }
+  ]
+}
